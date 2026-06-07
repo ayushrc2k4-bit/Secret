@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Suhani's Blue Ocean Wonder</title>
+    <!-- Canvas Confetti Library for big fireworks effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* Prevent accidental text selection on tap */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #b3e5fc 0%, #81d4fa 30%, #4fc3f7 100%);
+            font-family: 'Segoe UI', 'Quicksand', system-ui, -apple-system, 'Pacifico', cursive, 'Comic Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Ocean animated waves layer (cute aesthetic) */
+        .ocean-bg {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(transparent 0px, rgba(255,255,240,0.25) 2px, transparent 4px);
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,64L80,58.7C160,53,320,43,480,48C640,53,800,75,960,80C1120,85,1280,75,1360,69.3L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z" fill="rgba(255,248,225,0.5)"/></svg>') repeat-x;
+            background-size: 1200px 100px;
+            animation: waveMove 12s linear infinite;
+            opacity: 0.7;
+        }
+        .wave2 {
+            bottom: 0;
+            opacity: 0.5;
+            animation: waveMove 18s linear infinite reverse;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,96L80,101.3C160,107,320,117,480,112C640,107,800,85,960,80C1120,75,1280,85,1360,90.7L1440,96L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z" fill="rgba(173,216,230,0.55)"/></svg>') repeat-x;
+            background-size: 1300px 80px;
+        }
+
+        @keyframes waveMove {
+            0% { background-position-x: 0px; }
+            100% { background-position-x: 1200px; }
+        }
+
+        /* Main card */
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 64px 48px 72px 56px;
+            box-shadow: 0 25px 45px rgba(0, 50, 80, 0.25), inset 0 1px 2px rgba(255,255,255,0.7);
+            padding: 2rem 1.8rem 2.5rem;
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            transition: all 0.2s ease;
+            z-index: 10;
+            border: 1px solid rgba(255,255,210,0.7);
+        }
+
+        /* Sparkle name container */
+        .sparkle-name {
+            font-size: 3.1rem;
+            font-weight: bold;
+            font-family: 'Pacifico', cursive;
+            background: linear-gradient(135deg, #0277bd, #00acc1, #4dd0e1);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-block;
+            margin-bottom: 20px;
+            text-shadow: 0 0 8px rgba(255,255,200,0.9);
+            position: relative;
+            letter-spacing: 2px;
+        }
+
+        .sparkle-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        /* individual sparkle effect */
+        .sparkle {
+            display: inline-block;
+            position: relative;
+            animation: twinkle 1.2s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { text-shadow: 0 0 0px #fff9c4, 0 0 0px #ffea00; opacity: 0.9; }
+            100% { text-shadow: 0 0 12px #fff3b0, 0 0 20px #ffe082, 0 0 8px #ffd966; opacity: 1; }
+        }
+
+        /* additional floating sparkle emojis */
+        .floating-sparkle {
+            position: absolute;
+            font-size: 1.1rem;
+            pointer-events: none;
+            animation: floatSpark 3s infinite ease-in-out;
+            z-index: 22;
+        }
+
+        @keyframes floatSpark {
+            0% { transform: translateY(0px) rotate(0deg); opacity: 0.8;}
+            100% { transform: translateY(-20px) rotate(20deg); opacity: 0;}
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: #ffffffcc;
+            padding: 15px 10px;
+            border-radius: 60px;
+            margin: 20px 0;
+            color: #01579b;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(4px);
+            line-height: 1.4;
+        }
+
+        .question-text span {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: normal;
+            margin-top: 10px;
+            color: #0288d1;
+        }
+
+        /* Buttons container */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            margin: 35px 0 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            position: relative;
+        }
+
+        .btn {
+            border: none;
+            font-size: 1.7rem;
+            font-weight: bold;
+            padding: 12px 32px;
+            border-radius: 80px;
+            cursor: pointer;
+            transition: 0.2s all;
+            font-family: inherit;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.1);
+            background: white;
+            min-width: 130px;
+        }
+
+        .btn-yes {
+            background: #00acc1;
+            color: white;
+            border-bottom: 4px solid #00838f;
+            transform: translateY(-2px);
+        }
+
+        .btn-yes:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #00838f;
+        }
+
+        .btn-no {
+            background: #f8bbd0;
+            color: #ad1457;
+            border-bottom: 4px solid #f06292;
+            position: relative;
+            transition: 0.1s linear;
+        }
+
+        /* message area */
+        .message-area {
+            margin-top: 25px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #01579b;
+            background: rgba(255,241,184,0.7);
+            padding: 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(4px);
+            display: none;
+        }
+
+        /* heart rain effect */
+        .heart-rain {
+            position: fixed;
+            top: -20px;
+            font-size: 1.7rem;
+            pointer-events: none;
+            z-index: 999;
+            animation: fallLove 3s linear forwards;
+        }
+
+        @keyframes fallLove {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* mobile optimization */
+        @media (max-width: 550px) {
+            .card {
+                padding: 1.5rem 1rem 2rem;
+            }
+            .sparkle-name {
+                font-size: 2.4rem;
+            }
+            .question-text {
+                font-size: 1.4rem;
+            }
+            .btn {
+                font-size: 1.3rem;
+                padding: 10px 22px;
+                min-width: 110px;
+            }
+            .buttons {
+                gap: 20px;
+            }
+        }
+
+        /* cute fishies and bubbles */
+        .bubble {
+            position: fixed;
+            bottom: -50px;
+            background: radial-gradient(circle, rgba(255,255,245,0.7), rgba(173,216,230,0.3));
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            animation: riseBubble 8s infinite ease-in;
+        }
+
+        @keyframes riseBubble {
+            0% { transform: translateY(0) scale(0.8); opacity: 0.6; }
+            100% { transform: translateY(-120vh) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ocean-bg">
+    <div class="wave"></div>
+    <div class="wave wave2"></div>
+</div>
+
+<div class="card" id="mainCard">
+    <div class="sparkle-wrapper">
+        <span class="sparkle-name" id="sparkleName">✨ Suhani ✨</span>
+    </div>
+    
+    <div class="question-text">
+        🌊💙 Will you come to the stairs? I'm standing right here, waiting for you, my sunshine! 💙🌊
+        <span>✨ meet me? ✨</span>
+    </div>
+
+    <div class="buttons" id="buttonArea">
+        <button class="btn btn-yes" id="yesBtn">💖 YES 💖</button>
+        <button class="btn btn-no" id="noBtn">🍃 NO 🍃</button>
+    </div>
+
+    <div class="message-area" id="finalMessage">
+        🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟<br>
+        💘 I love you the most hehe 💘<br>
+        i knew you’d say yes obviouslyyyy 😘<br>
+        and i'm standing look out sunshine! 🫶<br>
+        🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟
+    </div>
+</div>
+
+<script>
+    (function() {
+        // DOM elements
+        const yesButton = document.getElementById('yesBtn');
+        const noButton = document.getElementById('noBtn');
+        const finalMsgDiv = document.getElementById('finalMessage');
+        const buttonArea = document.getElementById('buttonArea');
+        const mainCard = document.getElementById('mainCard');
+
+        // Helper: generate random number
+        function random(min, max) {
+            return min + Math.random() * (max - min);
+        }
+
+        // --- Floating sparkles around Suhani's name ---
+        function createFloatingSparkles() {
+            const nameSpan = document.getElementById('sparkleName');
+            if (!nameSpan) return;
+            setInterval(() => {
+                const rect = nameSpan.getBoundingClientRect();
+                if (rect.width === 0) return;
+                const sparkle = document.createElement('div');
+                sparkle.classList.add('floating-sparkle');
+                sparkle.innerText = ['✨', '⭐', '💫', '🌟', '💖', '✨'][Math.floor(Math.random() * 6)];
+                sparkle.style.position = 'absolute';
+                sparkle.style.left = (rect.left + Math.random() * rect.width) + 'px';
+                sparkle.style.top = (rect.top - 10 + Math.random() * 35) + 'px';
+                sparkle.style.fontSize = (18 + Math.random() * 14) + 'px';
+                sparkle.style.opacity = '0.9';
+                document.body.appendChild(sparkle);
+                setTimeout(() => { sparkle.remove(); }, 1200);
+            }, 600);
+        }
+
+        // create ocean bubbles for cuteness
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            const size = 10 + Math.random() * 35;
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+            bubble.style.left = Math.random() * 100 + '%';
+            bubble.style.bottom = '0px';
+            bubble.style.animationDuration = 4 + Math.random() * 5 + 's';
+            bubble.style.animationDelay = Math.random() * 3 + 's';
+            document.body.appendChild(bubble);
+            setTimeout(() => bubble.remove(), 10000);
+        }
+        setInterval(createBubble, 800);
+
+        // floating sparkles every 0.6s
+        createFloatingSparkles();
+
+        // Additional sparkle around whole card randomly (cute)
+        function addRandomSparkle() {
+            const spark = document.createElement('div');
+            spark.innerText = ['✨', '💙', '🌟', '💧', '🪸'][Math.floor(Math.random() * 5)];
+            spark.style.position = 'fixed';
+            spark.style.left = Math.random() * window.innerWidth + 'px';
+            spark.style.top = Math.random() * window.innerHeight + 'px';
+            spark.style.fontSize = (16 + Math.random() * 18) + 'px';
+            spark.style.opacity = '0.7';
+            spark.style.pointerEvents = 'none';
+            spark.style.zIndex = '999';
+            spark.style.animation = 'floatSpark 2s ease-out forwards';
+            document.body.appendChild(spark);
+            setTimeout(() => spark.remove(), 2000);
+        }
+        setInterval(addRandomSparkle, 1800);
+
+        // --- NO BUTTON ESCAPE LOGIC (moves away, can't be clicked) ---
+        let noBtnRect = noButton.getBoundingClientRect();
+        let moveAttempts = 0;
+        
+        function updateNoButtonPosition() {
+            // Get viewport dimensions
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const btnWidth = noButton.offsetWidth;
+            const btnHeight = noButton.offsetHeight;
+            
+            // Get button area & card positions to avoid flying outside visible region
+            // but we want to make it dodge but still within safe zone (not offscreen)
+            let maxX = Math.max(50, vw - btnWidth - 30);
+            let minX = 20;
+            let maxY = Math.max(100, vh - btnHeight - 120); // keep bottom margin
+            let minY = 80;
+            
+            // Random new position inside viewport boundaries
+            let newLeft = random(minX, maxX);
+            let newTop = random(minY, maxY);
+            
+            // ensure it's not overlapping yes button too much? but not necessary, just fun
+            // Also prevent overlapping message area later, but just fun behavior
+            noButton.style.position = 'fixed';
+            noButton.style.left = newLeft + 'px';
+            noButton.style.top = newTop + 'px';
+            noButton.style.margin = '0';
+            noButton.style.zIndex = '100';
+            // adjust parent relative? No need because fixed relative to viewport
+        }
+
+        // Function to handle when mouse/touch moves over or attempts to click, also hover effect on desktop but works for touch
+        let escapeActive = true;
+        
+        function handleNoEscape(e) {
+            if (!escapeActive) return;
+            // Prevent click if button moves instantly before click? Actually we move and stop propagation.
+            // on click also we will move, so we prevent the default action
+            e.preventDefault();
+            e.stopPropagation();
+            // Move to random safe location
+            updateNoButtonPosition();
+            // Add a tiny wiggle animation for cuteness
+            noButton.style.transform = 'rotate(2deg) scale(0.98)';
+            setTimeout(() => { if(noButton) noButton.style.transform = ''; }, 150);
+            return false;
+        }
+        
+        // For both click and touchstart, also for hover to run away (mobile taps)
+        if (noButton) {
+            // To avoid double event, add both but no problem
+            noButton.addEventListener('click', handleNoEscape);
+            noButton.addEventListener('touchstart', handleNoEscape, {passive: false});
+            // also on mouseover when desktop, just playful
+            noButton.addEventListener('mouseenter', function() {
+                if (escapeActive) {
+                    updateNoButtonPosition();
+                    noButton.style.transition = 'left 0.15s ease, top 0.15s ease';
+                    setTimeout(() => { if(noButton) noButton.style.transition = ''; }, 200);
+                }
+            });
+            
+            // initial reposition to make sure it's not on a corner that is annoying
+            window.addEventListener('resize', function() {
+                if (escapeActive && noButton && window.getComputedStyle(noButton).position === 'fixed') {
+                    updateNoButtonPosition();
+                }
+            });
+            // set initial fixed but relative -> we convert to fixed once after load, but better default relative?
+            // initially the no button is in flow, we want to make it movable but still visible. We will change after load to fixed?
+            // But we must keep it possible to tap yes. we apply initial transform 
+            setTimeout(() => {
+                if(noButton && escapeActive) {
+                    // convert to fixed initially to make escape work from start
+                    noButton.style.position = 'fixed';
+                    updateNoButtonPosition();
+                }
+            }, 100);
+        }
+        
+        // Also we must ensure that yes button works and fireworks.
+        // Big fireworks + message + hearts rain
+        function triggerCelebration() {
+            // Fireworks via canvas-confetti library - massive!
+            canvasConfetti({ particleCount: 200, spread: 100, origin: { y: 0.6 }, startVelocity: 20, colors: ['#00e5ff', '#ff80ab', '#ffeb3b', '#64ffda'] });
+            canvasConfetti({ particleCount: 300, spread: 130, origin: { y: 0.5, x: 0.3 }, startVelocity: 25, colors: ['#ffd966', '#ffb74d', '#4fc3f7'] });
+            canvasConfetti({ particleCount: 400, spread: 160, origin: { y: 0.4, x: 0.7 }, startVelocity: 30 });
+            // Additional cascade fireworks with intervals
+            let fireworkInterval = setInterval(() => {
+                canvasConfetti({ particleCount: 120, spread: 85, origin: { y: 0.5, x: Math.random() }, startVelocity: 18, colors: ['#ffaa66', '#88ffff', '#ff88aa'] });
+            }, 300);
+            setTimeout(() => clearInterval(fireworkInterval), 2000);
+            
+            // Second big blast after half sec
+            setTimeout(() => {
+                canvasConfetti({ particleCount: 500, spread: 120, origin: { y: 0.7 }, startVelocity: 28, colors: ['#ff4d6d', '#f9c74f', '#90be6d'] });
+            }, 300);
+            
+            // Show message div with cute text
+            finalMsgDiv.style.display = 'block';
+            
+            // disable escape for no button so it stops moving
+            escapeActive = false;
+            if (noButton) {
+                noButton.style.display = 'none'; // also hide no button to avoid confusion
+            }
+            
+            // Also disable yes button after click to prevent double fireworks
+            if (yesButton) {
+                yesButton.disabled = true;
+                yesButton.style.opacity = '0.7';
+                yesButton.style.transform = 'scale(0.98)';
+            }
+            
+            // create heart rain for extra cuteness
+            for (let i = 0; i < 80; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.classList.add('heart-rain');
+                    heart.innerHTML = ['💙', '💖', '💗', '💓', '💕', '💘', '✨', '⭐'][Math.floor(Math.random() * 8)];
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.fontSize = (20 + Math.random() * 30) + 'px';
+                    heart.style.animationDuration = 2 + Math.random() * 3 + 's';
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 3500);
+                }, i * 45);
+            }
+            
+            // Also extra sparkles all over
+            for (let s = 0; s < 150; s++) {
+                setTimeout(() => {
+                    const star = document.createElement('div');
+                    star.innerText = '✨';
+                    star.style.position = 'fixed';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.fontSize = (15 + Math.random() * 30) + 'px';
+                    star.style.pointerEvents = 'none';
+                    star.style.opacity = '0.9';
+                    star.style.zIndex = '10000';
+                    star.style.animation = 'floatSpark 1.5s ease-out forwards';
+                    document.body.appendChild(star);
+                    setTimeout(() => star.remove(), 1500);
+                }, s * 12);
+            }
+        }
+        
+        // YES BUTTON action
+        if (yesButton) {
+            yesButton.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (yesButton.disabled) return;
+                triggerCelebration();
+            });
+            yesButton.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                if (yesButton.disabled) return;
+                triggerCelebration();
+            });
+        }
+        
+        // Also ensure that when yes is clicked and no button is still floating, we also hide no gracefully after celebration
+        // Already inside triggerCelebration sets display none
+        
+        // Additional safety: if user manages to tap no by extremely fast, we already prevent default.
+        // Also style the no button to have cursor pointer and no outline
+        // For touch devices, we also ensure no context menu
+        noButton.style.touchAction = 'manipulation';
+        yesButton.style.touchAction = 'manipulation';
+        
+        // Add little extra sparkle on name using dynamic shimmer
+        const nameElem = document.getElementById('sparkleName');
+        if (nameElem) {
+            // periodic twinkle for name letters
+            setInterval(() => {
+                if (!finalMsgDiv.style.display || finalMsgDiv.style.display === 'none') {
+                    nameElem.style.transform = 'scale(1.02)';
+                    setTimeout(() => { if(nameElem) nameElem.style.transform = ''; }, 400);
+                }
+            }, 1800);
+        }
+        
+        // preload message area invisible unless yes
+        finalMsgDiv.style.display = 'none';
+        
+        // Adjust orientation resize to reposition no button if still active
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                if (escapeActive && noButton && noButton.style.display !== 'none') {
+                    updateNoButtonPosition();
+                }
+            }, 80);
+        });
+        
+        // Extra little effect: welcoming soundless but cute bubble blowing
+        console.log("Suhani's magical ocean awaits 💙✨");
+        
+        // also ensure that no button keeps escaping if the user tries to move fast on mobile
+        // A more aggressive dodge: whenever touch moves on no button region, we move again
+        noButton.addEventListener('touchmove', (e) => {
+            if (escapeActive) {
+                e.preventDefault();
+                updateNoButtonPosition();
+            }
+        }, {passive: false});
+        noButton.addEventListener('mousemove', () => {
+            if (escapeActive) updateNoButtonPosition();
+        });
+        
+    })();
+</script>
+</body>
+</html>
